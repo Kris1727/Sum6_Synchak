@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>НТЗ 6: гра-вправа «Зв’язок чи успадкування?» і кейс «Ціна кожної нової функції»</title>
+<style>
+body{font-family:'Times New Roman',serif;max-width:860px;margin:0 auto;padding:16px;color:#222;line-height:1.45}
+h1{font-size:22px;text-align:center}h2{font-size:18px;border-bottom:1px solid #999;padding-bottom:4px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+button{font:inherit;padding:6px 14px;border:1px solid #555;background:#f2f2f2;border-radius:4px;cursor:pointer}
+button.on{background:#333;color:#fff}
+.card{border:1px solid #bbb;border-radius:6px;padding:10px;margin:8px 0}
+select,textarea,input[type=range]{font:inherit;width:100%;box-sizing:border-box;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #888;padding:4px 8px;text-align:left;vertical-align:top}
+.ok{background:#e3f4e3}.bad{background:#f8e0e0}#timer{font-weight:bold;float:right}
+.hide{display:none}.note{font-size:14px;color:#555}
+code{font-family:Consolas,monospace;font-size:14px;background:#f3f3f3;padding:0 3px}
+details{border:1px solid #bbb;border-radius:6px;padding:6px 10px;margin:8px 0}summary{cursor:pointer;font-weight:bold}
+.why{font-size:15px;margin-top:4px}
+</style></head><body>
+<h1>Науково-творчі завдання до теми 6</h1>
+<div class="tabs"><button id="b1" class="on" onclick="tab(1)">Гра-вправа</button><button id="b2" onclick="tab(2)">Кейс</button></div>
+
+<section id="t1">
+<h2>Гра-вправа «Зв’язок чи успадкування? Проєктуємо бізнес-ІС»</h2>
+<p>Дисципліна «Об’єктно-орієнтоване проектування інформаційних систем у бізнесі», тема 2 (лекція 4). Зіставте кожну ситуацію з видом зв’язку або механізмом ООП. Час – 3 хвилини; 1 бал за правильну відповідь.</p>
+<p class="note">Підказка: ставте собі питання з лекції – «хто з ким взаємодіє?», «чи частина може жити окремо?», «чи має частина сенс без цілого?», «чи справді це різновид?».</p>
+<button onclick="start()">Почати гру</button> <span id="timer"></span>
+<div id="cards"></div>
+<button id="chk" class="hide" onclick="check()">Перевірити</button>
+<p id="res"></p>
+
+<h2>Етап 3. «Рефакторинг-аукціон»</h2>
+<p>Оберіть одну ситуацію, запропонуйте виправлення й обґрунтуйте його через життєвий цикл об’єктів. Інші команди оцінюють пропозицію від 1 до 5. Після обговорення розкрийте ключ.</p>
+<details><summary>А. Клас <code>Order</code> успадковує <code>Customer</code>, щоб скористатися методом <code>name()</code></summary>
+<div class="why"><b>Ключ.</b> Успадкування заради повторного використання коду: замовлення не є різновидом клієнта. Виправлення – асоціація: передавати <code>Customer</code> параметром методу або зберігати посилання.</div></details>
+<details><summary>Б. Клас <code>ProjectTeam</code> зберігає адресу локального об’єкта <code>Developer</code>, який знищується раніше за команду</summary>
+<div class="why"><b>Ключ.</b> Виникає «висяче» посилання. Потрібно, щоб розробник існував не менше за команду. Якщо команда справді володіє учасником – перейти до композиції (поле-об’єкт).</div></details>
+<details><summary>В. Клієнта оголошено полем класу <code>Order</code> і названо це композицією, хоча клієнт існує й після видалення замовлення</summary>
+<div class="why"><b>Ключ.</b> Композицією названо будь-яке поле без аналізу володіння. Життєвий цикл клієнта незалежний від замовлення, тому це асоціація (посилання або параметр), а не поле-об’єкт.</div></details>
+<details><summary>Г. Під час додавання розробника в <code>ProjectTeam</code> його об’єкт копіюється, тому зміни в «оригіналі» команда не бачить</summary>
+<div class="why"><b>Ключ.</b> Скопійовано об’єкт замість зв’язку з наявним. Потрібна агрегація: неволодіюче посилання або вказівник на існуючого розробника з гарантією, що він живе довше за команду.</div></details>
+</section>
+
+<section id="t2" class="hide">
+<h2>Кейс «Ціна кожної нової функції: дилема ІС «ЛьвівОпт»»</h2>
+<p class="note">Ситуація умовна (назву компанії та дані узагальнено). Дисципліна «Об’єктно-орієнтоване проектування інформаційних систем у бізнесі».</p>
+<div class="card"><b>Сюжет.</b> ТОВ «ЛьвівОпт» – оптовий постачальник побутової техніки для магазинів західних областей. Замовлення обробляє власна ІС, яку мовою C++ підтримують 9 програмістів і одна тестувальниця. За три роки активних клієнтів стало 6,5 тис. замість 1,2 тис. Для кожної нової умови (передплата, відтермінована оплата, знижки для мереж, часткові відвантаження, повернення) команда додавала окремий клас-нащадок замовлення. Нині ієрархія документів налічує 41 клас, найдовший ланцюг успадкування – шість рівнів. Директорка з ІТ Марта Гнатюк: «Щоб додати спосіб оплати, ми правимо шість класів і щоразу не певні, що нічого не зламали». Тімлід Андрій Романюк: «Ми обіцяли клієнтам два модулі; якщо все зупинити, їх не буде». Комерційний директор Олег Дубина: «Мережа, що дає чверть обороту, чекає за пів року новий спосіб оплати та сповіщення клієнтів e-mail і SMS». Бюджет на зміни – 1 млн грн.</div>
+<table><tr><th>Показник</th><th>Рік тому</th><th>Зараз</th></tr>
+<tr><td>Активні клієнти, тис.</td><td>3,2</td><td>6,5</td></tr>
+<tr><td>Класів в ієрархії документів</td><td>18</td><td>41</td></tr>
+<tr><td>Максимальна глибина успадкування</td><td>3</td><td>6</td></tr>
+<tr><td>Днів на додавання нового способу оплати</td><td>3</td><td>11</td></tr>
+<tr><td>Дефектів після релізу на місяць</td><td>4</td><td>15</td></tr>
+<tr><td>Час збирання й тестів, хв</td><td>9</td><td>46</td></tr></table>
+<p><b>Варіанти для розрахунку.</b> Оберіть варіант і порівняйте його з обмеженнями (бюджет до 1 000 тис. грн, строк до 6 міс.).</p>
+<select id="opt" onchange="calc()">
+<option value="0">А. Залишити ієрархію; покрити тестами всі класи, прибрати дублювання, впорядкувати перевизначення</option>
+<option value="1">Б. Повністю переписати об’єктну модель ІС з нуля</option>
+<option value="2">В. Цільовий рефакторинг: оплату, знижки й сповіщення винести в окремі взаємозамінні класи зі спільним контрактом; решту ядра не чіпати</option></select>
+<label>Частка команди, зайнята змінами: <b id="pv">50</b> %</label>
+<input type="range" id="pct" min="10" max="100" value="50" oninput="calc()">
+<table id="out"></table>
+<p><b>Завдання.</b> 1) Визначте проблему та її причини. 2) Оцініть ризики кожного варіанта. 3) Запропонуйте й обґрунтуйте рішення (додайте коротку UML-схему ключових класів). 4) Сформулюйте план комунікації зі стратегічним клієнтом.</p>
+<textarea rows="5" placeholder="Ваше обґрунтування…"></textarea>
+</section>
+
+<script>
+function tab(n){for(const i of [1,2]){document.getElementById('t'+i).classList.toggle('hide',i!=n);document.getElementById('b'+i).classList.toggle('on',i==n)}}
+const P=["Асоціація","Агрегація","Композиція","Просте успадкування","Множинне успадкування","Поліморфізм"];
+const Q=[
+["Метод <code>Order::printFor(const Customer&amp;)</code> отримує клієнта параметром і не зберігає його; клієнт не зникає після видалення замовлення","Асоціація","Об’єкти самостійні, жоден не керує життям іншого."],
+["<code>ProjectTeam</code> зберігає неволодіюче посилання на розробника-лідера, а розробник може перейти до іншої команди","Агрегація","Частина існує незалежно від цілого."],
+["Рядки замовлення <code>OrderLine</code> створюються в конструкторі <code>SalesOrder</code> як поля-об’єкти й не існують окремо від нього","Композиція","Зникає ціле – зникають і частини."],
+["<code>Manager</code> розширює <code>Employee</code> й додає розмір команди; менеджер «є різновидом» працівника","Просте успадкування","Один безпосередній базовий клас і змістова спеціалізація."],
+["<code>Invoice</code> поєднує дві незалежні ролі: друк (<code>Printable</code>) та оплату (<code>Payable</code>)","Множинне успадкування","Клас отримує контракти від кількох базових класів."],
+["Функція <code>processPayment(const PaymentMethod&amp;)</code> викликає <code>pay()</code> для готівки й картки, не знаючи конкретного типу","Поліморфізм","Віртуальні функції: реалізація обирається за фактичним типом об’єкта."]];
+let t=0,iv=null;
+function start(){const c=document.getElementById('cards');c.innerHTML='';document.getElementById('res').textContent='';
+[...Q].sort(()=>Math.random()-.5).forEach(([s,a,w],i)=>{const d=document.createElement('div');d.className='card';d.dataset.a=a;d.dataset.w=w;
+d.innerHTML=(i+1)+'. '+s+'<select><option value="">— оберіть —</option>'+P.map(p=>'<option>'+p+'</option>').join('')+'</select>';c.appendChild(d)});
+document.getElementById('chk').classList.remove('hide');t=180;clearInterval(iv);tick();iv=setInterval(tick,1000)}
+function tick(){document.getElementById('timer').textContent='Залишилось: '+t+' с';if(t--<=0){check()}}
+function check(){clearInterval(iv);let s=0;document.querySelectorAll('#cards .card').forEach(d=>{const ok=d.querySelector('select').value==d.dataset.a;if(ok)s++;d.classList.remove('ok','bad');d.classList.add(ok?'ok':'bad');
+const old=d.querySelector('.why');if(old)old.remove();
+d.insertAdjacentHTML('beforeend','<div class="why">'+(ok?'':'Правильно: <b>'+d.dataset.a+'</b>. ')+d.dataset.w+'</div>')});
+document.getElementById('res').textContent='Результат: '+s+' з '+Q.length+' балів';document.getElementById('timer').textContent=''}
+// Кейс: вартість у тис. грн, строк у місяцях при 50 % зайнятості команди
+const O=[{c:300,m:2,r:'низький',n:'Першопричина (спосіб зміни поведінки через нових нащадків) лишається; нова оплата й далі зачіпатиме багато класів'},
+{c:2000,m:10,r:'високий',n:'Зупинка двох обіцяних модулів; повна втрата перевіреного коду; бюджет перевищено вдвічі'},
+{c:800,m:4,r:'середній',n:'Потрібні тести перед виділенням контрактів і правильний вибір меж; решта ієрархії залишається без змін'}];
+function calc(){const o=O[document.getElementById('opt').value],p=+document.getElementById('pct').value;document.getElementById('pv').textContent=p;
+const months=Math.ceil(o.m*50/p),b=o.c<=1000,d=months<=6;
+document.getElementById('out').innerHTML='<tr><th>Показник</th><th>Значення</th><th>Обмеження</th></tr><tr><td>Вартість, тис. грн</td><td>'+o.c+'</td><td class="'+(b?'ok':'bad')+'">до 1000</td></tr><tr><td>Тривалість при вибраній зайнятості, міс.</td><td>'+months+'</td><td class="'+(d?'ok':'bad')+'">до 6</td></tr><tr><td>Ризик</td><td>'+o.r+'</td><td>—</td></tr><tr><td>Особливість</td><td colspan="2">'+o.n+'</td></tr>'}
+calc();
+</script></body></html>
